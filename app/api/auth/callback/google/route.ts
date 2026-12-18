@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { getOAuth2Client, saveGoogleTokens } from "@/lib/google";
 import { google } from "googleapis";
 
+export const dynamic = "force-dynamic";
+
 function resolveRedirectUri(request: Request): string {
   const host =
     request.headers.get("x-forwarded-host") ||

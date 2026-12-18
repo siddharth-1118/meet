@@ -20,12 +20,9 @@ import {
 import { Button } from "@/components/ui/button";
 
 const navItems = [
-  { label: "Dashboard", icon: LayoutDashboard, href: "/" },
-  { label: "Networks", icon: Network, href: "/networks" },
-  { label: "Create Meeting", icon: PlusCircle, href: "/create-meeting" },
+  { label: "Meetings", icon: LayoutDashboard, href: "/" },
+  { label: "Create Meet", icon: PlusCircle, href: "/create-meeting" },
   { label: "Calendar", icon: Calendar, href: "/calendar" },
-  { label: "Live Room", icon: Video, href: "/room" },
-  { label: "Recordings", icon: Radio, href: "/recordings" },
   { label: "Settings", icon: Settings, href: "/settings" },
 ];
 
@@ -33,6 +30,14 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   const [isDark, setIsDark] = useState(false);
   const pathname = usePathname();
+
+  // Keep join & gatekeeper pages completely clean (no sidebar/header) for GFG portal embedding
+  const isCleanEmbedRoute =
+    pathname?.startsWith("/join") || pathname?.startsWith("/gatekeeper");
+
+  if (isCleanEmbedRoute) {
+    return <main className="min-h-screen w-full">{children}</main>;
+  }
 
   const toggleTheme = () => {
     setIsDark(!isDark);

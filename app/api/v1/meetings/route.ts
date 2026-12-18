@@ -1,20 +1,32 @@
-import { NextResponse } from "next/server";
+import { jsonWithCors, optionsCorsResponse } from "@/lib/cors";
 import {
   createGoogleMeetEvent,
   getStoredGoogleTokens,
-  isGoogleOAuthConfigured,
 } from "@/lib/google";
 import { db } from "@/drizzle/db";
 import { meetings, invitations, networks } from "@/drizzle/schema";
 import { eq, desc } from "drizzle-orm";
 
+export async function OPTIONS() {
+  return optionsCorsResponse();
+}
+
 /**
- * Public REST API for parent website integration.
+ * Public REST API for GFG parent website integration.
  * Allows Domain Leads and Heads to create Google Meet sessions within their domain scope.
  * Master host credentials remain entirely private and managed by the system.
  */
 export async function POST(request: Request) {
   try {
+    // Optional lightweight API key protection if GFG_API_KEY is configured
+    const configuredKey = process.env.GFG_API_KEY;
+    if (configuredKey && request.headers.get("x-api-key") !== configuredKey) {
+      return jsonWithCors(
+        { error: "unauthorized", message: "Invalid or missing x-api-key" },
+        { status: 401 }
+      );
+    }
+
     const body = await request.json();
     const {
       domainId = "design-guild",
@@ -29,7 +41,7 @@ export async function POST(request: Request) {
     } = body;
 
     if (!domainLeadEmail) {
-      return NextResponse.json(
+      return jsonWithCors(
         {
           error: "missing_domain_lead_email",
           message: "domainLeadEmail is required to identify the domain organizer.",
@@ -149,10 +161,11 @@ export async function POST(request: Request) {
     }
 
     const origin = new URL(request.url).origin;
+    const joinUrl = `${origin}/join/${meetingId}`;
     const gatekeeperUrl = `${origin}/gatekeeper/${meetingId}`;
-    const embedUrl = `${origin}/gatekeeper/${meetingId}?embed=true`;
+    const embedUrl = `${origin}/join/${meetingId}?embed=true`;
 
-    return NextResponse.json({
+    return jsonWithCors({
       success: true,
       meeting: {
         id: meetingId,
@@ -165,6 +178,7 @@ export async function POST(request: Request) {
         googleMeetLink: meetLink,
         htmlLink,
         googleEventId,
+        joinUrl,
         gatekeeperUrl,
         embedUrl,
         invitedAttendeesCount: attendeeList.length,
@@ -177,7 +191,7 @@ export async function POST(request: Request) {
     });
   } catch (error: any) {
     console.error("Error in POST /api/v1/meetings:", error);
-    return NextResponse.json(
+    return jsonWithCors(
       { error: "server_error", message: error?.message || "Failed to create meeting" },
       { status: 500 }
     );
@@ -194,13 +208,13 @@ export async function GET(request: Request) {
 
     const filtered = domainId ? all.filter((m) => m.networkId === domainId) : all;
 
-    return NextResponse.json({
+    return jsonWithCors({
       success: true,
       meetings: filtered,
     });
   } catch (error: any) {
     console.error("Error in GET /api/v1/meetings:", error);
-    return NextResponse.json(
+    return jsonWithCors(
       { error: "server_error", message: error?.message || "Failed to fetch meetings" },
       { status: 500 }
     );

@@ -1,7 +1,11 @@
-import { NextResponse } from "next/server";
+import { jsonWithCors, optionsCorsResponse } from "@/lib/cors";
 import { db } from "@/drizzle/db";
 import { meetings, invitations } from "@/drizzle/schema";
 import { eq } from "drizzle-orm";
+
+export async function OPTIONS() {
+  return optionsCorsResponse();
+}
 
 export async function POST(request: Request) {
   try {
@@ -9,7 +13,7 @@ export async function POST(request: Request) {
     const { meetingId, email, domainId } = body;
 
     if (!meetingId || !email) {
-      return NextResponse.json(
+      return jsonWithCors(
         { allowed: false, reason: "Meeting ID and email are required for verification." },
         { status: 400 }
       );
@@ -22,7 +26,7 @@ export async function POST(request: Request) {
       .get();
 
     if (!meeting) {
-      return NextResponse.json(
+      return jsonWithCors(
         { allowed: false, reason: "Meeting session not found or has expired." },
         { status: 404 }
       );
@@ -30,7 +34,7 @@ export async function POST(request: Request) {
 
     // Check domain boundary if specified
     if (domainId && meeting.networkId !== domainId) {
-      return NextResponse.json(
+      return jsonWithCors(
         {
           allowed: false,
           reason: `Cross-domain violation: This meeting belongs to domain '${meeting.networkId}', but request is from '${domainId}'.`,
@@ -57,7 +61,7 @@ export async function POST(request: Request) {
     );
 
     if (!isCreator && !isInvited) {
-      return NextResponse.json({
+      return jsonWithCors({
         allowed: false,
         reason: "Access Restricted: You are not on the invited guest list for this domain meeting.",
         domainId: meeting.networkId,
@@ -66,7 +70,7 @@ export async function POST(request: Request) {
       });
     }
 
-    return NextResponse.json({
+    return jsonWithCors({
       allowed: true,
       meetLink: meeting.meetLink,
       title: meeting.title,
@@ -79,7 +83,7 @@ export async function POST(request: Request) {
     });
   } catch (error: any) {
     console.error("Gatekeeper verification error:", error);
-    return NextResponse.json(
+    return jsonWithCors(
       { allowed: false, reason: "Verification service encountered an error." },
       { status: 500 }
     );
