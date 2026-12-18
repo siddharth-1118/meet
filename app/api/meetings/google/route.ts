@@ -24,6 +24,7 @@ export async function POST(request: Request) {
       allowFallback = false,
       sendNotifications = true,
       guestsCanInviteOthers = false,
+      creatorEmail = null,
     } = body;
 
     const start = startTime ? new Date(startTime) : new Date();
@@ -117,6 +118,7 @@ export async function POST(request: Request) {
         meetLink,
         provider: "google",
         googleEventId,
+        creatorEmail: creatorEmail ? String(creatorEmail).trim().toLowerCase() : null,
       })
       .run();
 

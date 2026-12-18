@@ -31,9 +31,11 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
   const [isDark, setIsDark] = useState(false);
   const pathname = usePathname();
 
-  // Keep join & gatekeeper pages completely clean (no sidebar/header) for GFG portal embedding
+  // Keep join, gatekeeper & embed pages completely clean (no sidebar/header) for GFG portal embedding
   const isCleanEmbedRoute =
-    pathname?.startsWith("/join") || pathname?.startsWith("/gatekeeper");
+    pathname?.startsWith("/join") ||
+    pathname?.startsWith("/gatekeeper") ||
+    pathname?.startsWith("/embed");
 
   if (isCleanEmbedRoute) {
     return <main className="min-h-screen w-full">{children}</main>;
