@@ -161,9 +161,9 @@ export async function POST(request: Request) {
     }
 
     const origin = new URL(request.url).origin;
-    const joinUrl = `${origin}/join/${meetingId}`;
-    const gatekeeperUrl = `${origin}/gatekeeper/${meetingId}`;
-    const embedUrl = `${origin}/join/${meetingId}?embed=true`;
+    const joinUrl = `${origin}/?join=${meetingId}`;
+    const gatekeeperUrl = `${origin}/?join=${meetingId}`;
+    const embedUrl = `${origin}/?join=${meetingId}&embed=true`;
 
     return jsonWithCors({
       success: true,

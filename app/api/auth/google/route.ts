@@ -28,7 +28,7 @@ export async function GET(request: Request) {
     const origin = new URL(redirectUri).origin;
 
     if (!isGoogleOAuthConfigured()) {
-      const redirectTarget = new URL("/create-meeting", origin);
+      const redirectTarget = new URL("/", origin);
       redirectTarget.searchParams.set("google_error", "missing_credentials");
       return NextResponse.redirect(redirectTarget.toString());
     }
@@ -39,7 +39,7 @@ export async function GET(request: Request) {
     console.error("Error generating Google Auth URL:", error);
     const host = request.headers.get("host") || "localhost:3000";
     const origin = host.includes("localhost") ? "http://localhost:3000" : `https://${host}`;
-    const redirectTarget = new URL("/create-meeting", origin);
+    const redirectTarget = new URL("/", origin);
     redirectTarget.searchParams.set("google_error", encodeURIComponent(error?.message || "auth_failed"));
     return NextResponse.redirect(redirectTarget.toString());
   }
